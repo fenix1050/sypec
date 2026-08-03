@@ -1,0 +1,49 @@
+schema: spec-driven
+
+context: |
+  Tech stack: Next.js 15 (App Router) + React 19 + TypeScript 5.6 strict; npm.
+  ORM: Prisma 5 (SQLite dev); State: Zustand 5 (client cart); Validation: Zod 3.
+  Styling: Tailwind 3.4. Architecture: feature folders under features/{domain}/
+  with pure logic modules (calculations, formatters, message builders) separated
+  from React components; server actions in actions.ts; lib/{db,validations,formatters,auth}.
+  Domain: Paraguayan catalog store — cart, orders (WhatsApp), admin panel.
+  Prices stored as int guaraníes (Gs), formatted "Gs 5.000.000" (no decimals).
+
+testing:
+  strict_tdd: true
+  runner: vitest
+  test_command: "npm test"
+  unit: true
+  integration: false
+  e2e: false
+  coverage_command: ""
+  coverage_provider: ""
+  type_checker: "npx tsc --noEmit"
+  linter: "npm run lint"
+  formatter: ""
+
+rules:
+  proposal:
+    - Include rollback plan for risky changes
+  specs:
+    - Use Given/When/Then for scenarios
+    - Use RFC 2119 keywords (MUST, SHALL, SHOULD, MAY)
+  design:
+    - Keep pure logic separate from React components (existing pattern)
+    - Use feature folders (features/{domain}/)
+    - Document architecture decisions with rationale
+  tasks:
+    - Group by phase, use hierarchical numbering
+    - Keep tasks completable in one session
+  apply:
+    guidelines:
+      - Follow existing code patterns
+      - Put tests in tests/ (*.test.ts) for pure logic; Vitest node env
+    tdd: true
+    test_command: "npm test"
+  verify:
+    test_command: "npm test"
+    build_command: "npm run build"
+    coverage_threshold: 0
+  archive:
+    - Warn before merging destructive deltas
