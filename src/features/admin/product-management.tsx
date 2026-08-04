@@ -1,22 +1,59 @@
-import { formatGs } from "@/utils/currency";
-import { createProduct } from "./actions";
+import { formatGs } from '@/utils/currency'
+import { createProduct } from './actions'
 
 type ProductManagementProps = {
-  categories: Array<{ id: string; name: string }>;
-  products: Array<{ id: string; name: string; slug: string; price: number; active: boolean; category: { name: string } }>;
-};
+  categories: Array<{ id: string; name: string }>
+  products: Array<{
+    id: string
+    name: string
+    slug: string
+    price: number
+    active: boolean
+    category: { name: string }
+  }>
+}
 
 export function ProductManagement({ categories, products }: ProductManagementProps) {
   return (
     <div className="grid gap-8 xl:grid-cols-[380px_1fr]">
-      <form action={createProduct} className="h-fit rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+      <form
+        action={createProduct}
+        className="h-fit rounded-3xl border border-slate-200 bg-white p-6 shadow-sm"
+      >
         <h2 className="text-xl font-bold text-slate-950">Nuevo producto</h2>
         <div className="mt-5 grid gap-4">
-          <input name="name" required placeholder="Nombre" className="rounded-xl border border-slate-300 px-4 py-3" />
-          <input name="slug" required placeholder="slug-del-producto" className="rounded-xl border border-slate-300 px-4 py-3" />
-          <textarea name="description" required placeholder="Descripción" rows={4} className="rounded-xl border border-slate-300 px-4 py-3" />
-          <input name="price" required type="number" min="1" placeholder="Precio en Gs" className="rounded-xl border border-slate-300 px-4 py-3" />
-          <select name="categoryId" required className="rounded-xl border border-slate-300 px-4 py-3">
+          <input
+            name="name"
+            required
+            placeholder="Nombre"
+            className="rounded-xl border border-slate-300 px-4 py-3"
+          />
+          <input
+            name="slug"
+            required
+            placeholder="slug-del-producto"
+            className="rounded-xl border border-slate-300 px-4 py-3"
+          />
+          <textarea
+            name="description"
+            required
+            placeholder="Descripción"
+            rows={4}
+            className="rounded-xl border border-slate-300 px-4 py-3"
+          />
+          <input
+            name="price"
+            required
+            type="number"
+            min="1"
+            placeholder="Precio en Gs"
+            className="rounded-xl border border-slate-300 px-4 py-3"
+          />
+          <select
+            name="categoryId"
+            required
+            className="rounded-xl border border-slate-300 px-4 py-3"
+          >
             <option value="">Categoría</option>
             {categories.map((category) => (
               <option key={category.id} value={category.id}>
@@ -27,7 +64,9 @@ export function ProductManagement({ categories, products }: ProductManagementPro
           <label className="flex items-center gap-2 text-sm text-slate-700">
             <input name="active" type="checkbox" defaultChecked /> Activo
           </label>
-          <button className="rounded-full bg-brand-700 px-5 py-3 font-semibold text-white">Crear producto</button>
+          <button className="rounded-full bg-brand-700 px-5 py-3 font-semibold text-white">
+            Crear producto
+          </button>
         </div>
       </form>
       <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -48,7 +87,7 @@ export function ProductManagement({ categories, products }: ProductManagementPro
                   <td className="py-3 font-semibold text-slate-950">{product.name}</td>
                   <td className="py-3 text-slate-600">{product.category.name}</td>
                   <td className="py-3 text-slate-600">{formatGs(product.price)}</td>
-                  <td className="py-3 text-slate-600">{product.active ? "Activo" : "Oculto"}</td>
+                  <td className="py-3 text-slate-600">{product.active ? 'Activo' : 'Oculto'}</td>
                 </tr>
               ))}
             </tbody>
@@ -56,5 +95,5 @@ export function ProductManagement({ categories, products }: ProductManagementPro
         </div>
       </section>
     </div>
-  );
+  )
 }

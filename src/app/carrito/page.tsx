@@ -1,4 +1,4 @@
-import { CartSummary } from "@/features/cart/cart-summary";
+import { CartSummary } from '@/features/cart/cart-summary'
 
 export default function CartPage() {
   return (
@@ -8,5 +8,5 @@ export default function CartPage() {
         <CartSummary />
       </div>
     </main>
-  );
+  )
 }

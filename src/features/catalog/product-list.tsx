@@ -1,19 +1,23 @@
-import { ProductCard } from "./product-card";
+import { ProductCard } from './product-card'
 
 type ProductListProps = {
   products: Array<{
-    id: string;
-    name: string;
-    slug: string;
-    description: string;
-    price: number;
-    category?: { name: string };
-  }>;
-};
+    id: string
+    name: string
+    slug: string
+    description: string
+    price: number
+    category?: { name: string }
+  }>
+}
 
 export function ProductList({ products }: ProductListProps) {
   if (products.length === 0) {
-    return <p className="rounded-3xl border border-dashed border-slate-300 p-8 text-center text-slate-600">No hay productos disponibles.</p>;
+    return (
+      <p className="rounded-3xl border border-dashed border-slate-300 p-8 text-center text-slate-600">
+        No hay productos disponibles.
+      </p>
+    )
   }
 
   return (
@@ -22,5 +26,5 @@ export function ProductList({ products }: ProductListProps) {
         <ProductCard key={product.id} product={product} />
       ))}
     </div>
-  );
+  )
 }

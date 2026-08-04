@@ -1,10 +1,10 @@
-"use client";
+'use client'
 
-import type { CartProduct } from "./cart-types";
-import { useCartStore } from "./cart-store";
+import type { CartProduct } from './cart-types'
+import { useCartStore } from './cart-store'
 
 export function AddToCartButton({ product }: { product: CartProduct }) {
-  const addItem = useCartStore((state) => state.addItem);
+  const addItem = useCartStore((state) => state.addItem)
 
   return (
     <button
@@ -14,5 +14,5 @@ export function AddToCartButton({ product }: { product: CartProduct }) {
     >
       Agregar al carrito
     </button>
-  );
+  )
 }

@@ -1,11 +1,11 @@
-import type { Metadata } from "next";
-import Link from "next/link";
-import "./globals.css";
+import type { Metadata } from 'next'
+import Link from 'next/link'
+import './globals.css'
 
 export const metadata: Metadata = {
-  title: "Sypec",
-  description: "Catálogo y pedidos para Paraguay"
-};
+  title: 'Sypec',
+  description: 'Catálogo y pedidos para Paraguay',
+}
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
@@ -24,8 +24,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           </nav>
         </header>
         {children}
-        <footer className="mx-auto max-w-6xl px-5 py-10 text-sm text-slate-500">Sypec Paraguay</footer>
+        <footer className="mx-auto max-w-6xl px-5 py-10 text-sm text-slate-500">
+          Sypec Paraguay
+        </footer>
       </body>
     </html>
-  );
+  )
 }

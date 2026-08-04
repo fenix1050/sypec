@@ -1,14 +1,14 @@
-import { ProductList } from "@/features/catalog/product-list";
-import { prisma } from "@/lib/db/prisma";
+import { ProductList } from '@/features/catalog/product-list'
+import { prisma } from '@/lib/db/prisma'
 
-export const dynamic = "force-dynamic";
+export const dynamic = 'force-dynamic'
 
 export default async function ProductsPage() {
   const products = await prisma.product.findMany({
     where: { active: true },
     include: { category: true },
-    orderBy: { name: "asc" }
-  });
+    orderBy: { name: 'asc' },
+  })
 
   return (
     <main className="mx-auto max-w-6xl px-5 py-12">
@@ -18,5 +18,5 @@ export default async function ProductsPage() {
         <ProductList products={products} />
       </div>
     </main>
-  );
+  )
 }

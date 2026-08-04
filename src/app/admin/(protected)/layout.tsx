@@ -1,11 +1,11 @@
-import Link from "next/link";
-import { redirect } from "next/navigation";
-import { logoutAdmin } from "@/features/admin/actions";
-import { isAdminAuthenticated } from "@/lib/auth/admin";
+import Link from 'next/link'
+import { redirect } from 'next/navigation'
+import { logoutAdmin } from '@/features/admin/actions'
+import { isAdminAuthenticated } from '@/lib/auth/admin'
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const authenticated = await isAdminAuthenticated();
-  if (!authenticated) redirect("/admin/login");
+  const authenticated = await isAdminAuthenticated()
+  if (!authenticated) redirect('/admin/login')
 
   return (
     <main className="mx-auto max-w-6xl px-5 py-12">
@@ -24,5 +24,5 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       </div>
       {children}
     </main>
-  );
+  )
 }

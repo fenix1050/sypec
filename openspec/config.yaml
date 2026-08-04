@@ -12,15 +12,15 @@ context: |
 testing:
   strict_tdd: true
   runner: vitest
-  test_command: "npm test"
+  test_command: 'npm test'
   unit: true
   integration: false
   e2e: false
-  coverage_command: ""
-  coverage_provider: ""
-  type_checker: "npx tsc --noEmit"
-  linter: "npm run lint"
-  formatter: ""
+  coverage_command: ''
+  coverage_provider: ''
+  type_checker: 'npx tsc --noEmit'
+  linter: 'npm run lint'
+  formatter: ''
 
 rules:
   proposal:
@@ -40,10 +40,10 @@ rules:
       - Follow existing code patterns
       - Put tests in tests/ (*.test.ts) for pure logic; Vitest node env
     tdd: true
-    test_command: "npm test"
+    test_command: 'npm test'
   verify:
-    test_command: "npm test"
-    build_command: "npm run build"
+    test_command: 'npm test'
+    build_command: 'npm run build'
     coverage_threshold: 0
   archive:
     - Warn before merging destructive deltas

@@ -34,6 +34,12 @@ Define `ADMIN_USERNAME`, `ADMIN_PASSWORD` y `ADMIN_SESSION_SECRET` en `.env`, lu
 
 La autenticación se resuelve del lado del servidor y usa cookies. No se guarda ningún token administrativo en `localStorage`.
 
+## Estándares de desarrollo
+
+- [Testing](docs/standards/TESTING.md)
+- [Security](docs/standards/SECURITY.md)
+- [Documentation](docs/standards/DOCUMENTATION.md)
+
 ## Moneda de Paraguay
 
 Los precios se muestran en guaraníes paraguayos con prefijo `Gs`, separador de miles con punto y sin centavos, por ejemplo `Gs 5.000.000`.
