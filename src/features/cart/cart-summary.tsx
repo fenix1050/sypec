@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { formatGs } from "@/lib/formatters/currency";
+import { formatGs } from "@/utils/currency";
 import { getCartTotal } from "./cart-calculations";
 import { useCartStore } from "./cart-store";
 

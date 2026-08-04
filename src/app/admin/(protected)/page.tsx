@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { formatGs } from "@/lib/formatters/currency";
+import { formatGs } from "@/utils/currency";
 import { prisma } from "@/lib/db/prisma";
 
 export const dynamic = "force-dynamic";

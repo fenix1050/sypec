@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatGs } from "@/lib/formatters/currency";
+import { formatGs } from "@/utils/currency";
 
 describe("formatGs", () => {
   it("formatea guaraníes paraguayos con prefijo, separador de miles con punto y sin centavos", () => {

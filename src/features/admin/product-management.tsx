@@ -1,4 +1,4 @@
-import { formatGs } from "@/lib/formatters/currency";
+import { formatGs } from "@/utils/currency";
 import { createProduct } from "./actions";
 
 type ProductManagementProps = {

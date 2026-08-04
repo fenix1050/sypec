@@ -1,4 +1,4 @@
-import { formatGs } from "@/lib/formatters/currency";
+import { formatGs } from "@/utils/currency";
 import { calculateOrderTotal, type PricedOrderItem } from "./order-calculations";
 
 type BuildOrderMessageInput = {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { formatGs } from "@/lib/formatters/currency";
+import { formatGs } from "@/utils/currency";
 import { getCartTotal } from "@/features/cart/cart-calculations";
 import { useCartStore } from "@/features/cart/cart-store";
 import { createOrder } from "./actions";

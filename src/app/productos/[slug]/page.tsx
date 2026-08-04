@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { AddToCartButton } from "@/features/cart/add-to-cart-button";
-import { formatGs } from "@/lib/formatters/currency";
+import { formatGs } from "@/utils/currency";
 import { prisma } from "@/lib/db/prisma";
 
 export const dynamic = "force-dynamic";
