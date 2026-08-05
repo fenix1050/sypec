@@ -1,57 +1,57 @@
-# Testing Standard (Sypec)
+# Estándar de pruebas (Sypec)
 
-## Philosophy
+## Filosofía
 
-Prevention > automation > repeatability. Tests prove behavior, not implementation. Sypec runs **strict TDD**: write the failing test first, then implement. The gate is `npm test` (Vitest, node env, `tests/**/*.test.ts`).
+Prevención > automatización > repetibilidad. Las pruebas demuestran el comportamiento, no la implementación. Sypec aplica **TDD estricto**: primero se escribe la prueba que falla y luego se implementa. La condición de aprobación es `npm test` (Vitest, entorno de Node, `tests/**/*.test.ts`).
 
-## Scope of tests
+## Alcance de las pruebas
 
-- Pure logic only: calculations, formatters, message builders, validations (Zod schemas) — the modules in `src/features/{domain}/` and `src/utils/`.
-- UI components are NOT unit-tested in this repo (no jsdom configured). Keep logic out of components so it stays testable.
-- Integration/E2E: not configured. Use `npm run build` + manual QA for the app shell.
+- Solo lógica pura: cálculos, formateadores, constructores de mensajes y validaciones (esquemas de Zod), en los módulos de `src/features/{domain}/` y `src/utils/`.
+- Los componentes de UI NO se prueban de forma unitaria en este repositorio (no hay `jsdom` configurado). Mantener la lógica fuera de los componentes para que siga siendo comprobable.
+- Integración/E2E: no está configurado. Usar `npm run build` + QA manual para la estructura base de la aplicación.
 
-## Mandatory pre-change checklist
+## Lista de verificación obligatoria antes del cambio
 
-- [ ] Read the change's spec/design/tasks (`openspec/changes/`) before coding.
-- [ ] Run baseline: `npm test` is green before starting.
-- [ ] Write the failing test first for the new behavior (red), then implement (green).
+- [ ] Leer la especificación, el diseño y las tareas del cambio (`openspec/changes/`) antes de programar.
+- [ ] Ejecutar la línea base: `npm test` debe estar en verde antes de comenzar.
+- [ ] Escribir primero la prueba que falla para el nuevo comportamiento (rojo) y luego implementar (verde).
 
-## Mandatory post-change checklist
+## Lista de verificación obligatoria después del cambio
 
-- [ ] `npm test` passes.
-- [ ] `npm run build` passes.
-- [ ] `npx tsc --noEmit` passes (type check).
-- [ ] No debug logs, `console.log`, or commented-out code left behind.
-- [ ] New pure logic has tests covering normal, boundary, and invalid inputs.
+- [ ] `npm test` pasa.
+- [ ] `npm run build` pasa.
+- [ ] `npx tsc --noEmit` pasa (verificación de tipos).
+- [ ] No quedan registros de depuración, `console.log` ni código comentado.
+- [ ] La nueva lógica pura cuenta con pruebas que cubren entradas normales, límite e inválidas.
 
-## Manual QA guidance
+## Guía de QA manual
 
-### Happy path
+### Flujo principal
 
-- Complete the main flows: browse catalog → product detail → add to cart → build order → WhatsApp message.
+- Completar los flujos principales: explorar el catálogo → detalle de producto → agregar al carrito → crear pedido → mensaje de WhatsApp.
 
-### Boundary cases
+### Casos límite
 
-- Min/max prices (0, negative, huge), empty cart, empty product list, missing fields, `null`/`undefined` inputs, special characters in names/descriptions, very long strings.
+- Precios mínimos y máximos (0, negativos, muy grandes), carrito vacío, lista de productos vacía, campos ausentes, entradas `null`/`undefined`, caracteres especiales en nombres o descripciones y cadenas muy largas.
 
-### Invalid cases
+### Casos inválidos
 
-- Invalid/negative quantities, malformed slugs, unknown product slugs, invalid Zod payloads → expect validation errors, not crashes.
+- Cantidades inválidas o negativas, `slug` mal formados, `slug` de producto desconocidos y payloads de Zod inválidos → se esperan errores de validación, no fallos inesperados.
 
-### Per-layer verification
+### Verificación por capa
 
-| Layer          | Verify                                                      |
-| -------------- | ----------------------------------------------------------- |
-| Pure logic     | Unit tests + boundary/invalid cases                         |
-| UI states      | Loading, error, and empty states on every list/detail page  |
-| Server actions | Auth enforced, Zod rejects bad input, no data leaks         |
-| DB (Prisma)    | Migrations apply, seed runs, queries return expected shapes |
-| Performance    | N+1 absent, indexes on hot columns, pagination on lists     |
+| Capa                   | Verificar                                                                                          |
+| ---------------------- | -------------------------------------------------------------------------------------------------- |
+| Lógica pura            | Pruebas unitarias + casos límite e inválidos                                                       |
+| Estados de UI          | Estados de carga, error y vacío en cada página de lista o detalle                                  |
+| Acciones de servidor   | Autenticación aplicada, Zod rechaza entradas incorrectas, sin filtraciones de datos                |
+| Base de datos (Prisma) | Las migraciones se aplican, el seed se ejecuta y las consultas devuelven las estructuras esperadas |
+| Rendimiento            | Sin N+1, índices en columnas de uso frecuente y paginación en listas                               |
 
-## Definition of Done
+## Definición de terminado
 
-- [ ] Tests written first (red → green) for all new pure logic.
-- [ ] `npm test`, `npm run build`, `npx tsc --noEmit` all pass.
-- [ ] Manual QA: happy path + boundary + invalid cases exercised.
-- [ ] No regressions in existing tests.
-- [ ] No debug artifacts or dead code.
+- [ ] Pruebas escritas primero (rojo → verde) para toda lógica pura nueva.
+- [ ] `npm test`, `npm run build` y `npx tsc --noEmit` pasan.
+- [ ] QA manual: se ejercitaron el flujo principal y los casos límite e inválidos.
+- [ ] No hay regresiones en las pruebas existentes.
+- [ ] No hay artefactos de depuración ni código muerto.

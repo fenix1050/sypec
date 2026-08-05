@@ -1,53 +1,53 @@
-# Security Standard (Sypec)
+# Estándar de seguridad (Sypec)
 
-## Principles
+## Principios
 
-- **Never trust the frontend**: validate every input at the boundary with Zod (server actions, API routes, query params, body, headers).
-- **Secure by design** (OWASP Top 10 mindset): least privilege, defense in depth, fail closed.
-- **Secrets**: never in code, never in logs, never in client bundles.
+- **Nunca confiar en el frontend**: validar cada entrada en el límite con Zod (acciones de servidor, rutas de API, parámetros de consulta, cuerpo y encabezados).
+- **Seguridad desde el diseño** (enfoque OWASP Top 10): mínimo privilegio, defensa en profundidad y denegar ante fallos.
+- **Secretos**: nunca en el código, nunca en registros, nunca en bundles de cliente.
 
-## Current auth model (admin)
+## Modelo de autenticación actual (administración)
 
-- Server-side session via httpOnly cookie (HMAC-signed). No admin token in `localStorage`.
-- Credentials from env: `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET`.
-- CSRF: origin/referer checks on state-changing server actions.
-- Timing protection: uniform response for unknown users (hash dummy comparison).
-- Login rate limiting is planned (arrives with `sypec-foundations`).
+- Sesión del lado del servidor mediante cookie `httpOnly` (firmada con HMAC). Ningún token de administración en `localStorage`.
+- Credenciales provenientes del entorno: `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET`.
+- CSRF: verificaciones de origen/referer en acciones de servidor que cambian el estado.
+- Protección contra ataques de temporización: respuesta uniforme para usuarios desconocidos (comparación de hash ficticia).
+- Está prevista la limitación de tasa de inicio de sesión (llega con `sypec-foundations`).
 
-> In transition: `sypec-foundations` replaces this with DB-backed sessions (argon2id), login rate limit, and role enforcement (ADMIN/EDITOR cap).
+> En transición: `sypec-foundations` reemplaza esto con sesiones respaldadas por base de datos (argon2id), limitación de tasa de inicio de sesión y aplicación de roles (límite de ADMIN/EDITOR).
 
-## Secrets handling
+## Manejo de secretos
 
-- `.env` is gitignored; commit only `.env.example` with placeholders.
-- **Fail-fast at startup**: validate required env vars (DB URL, admin secret) before serving requests; fail at boot, not mid-request.
-- Never log passwords, tokens, cookies, or full `DATABASE_URL` (may contain credentials).
-- `ADMIN_SESSION_SECRET` must be a long random value (>= 32 chars).
+- `.env` está en gitignore; confirmar únicamente `.env.example` con marcadores de posición.
+- **Fallo rápido al iniciar**: validar las variables de entorno obligatorias (URL de base de datos, secreto de administración) antes de atender solicitudes; fallar durante el inicio, no a mitad de una solicitud.
+- Nunca registrar contraseñas, tokens, cookies ni el `DATABASE_URL` completo (puede contener credenciales).
+- `ADMIN_SESSION_SECRET` debe ser un valor aleatorio largo (>= 32 caracteres).
 
-## Data (in transition)
+## Datos (en transición)
 
-> In transition: arrives with `sypec-foundations` (Supabase PostgreSQL).
+> En transición: llega con `sypec-foundations` (Supabase PostgreSQL).
 
-- RLS enabled with **default-deny** on critical tables; backend uses service key only.
-- No Supabase client in the frontend; all data access through server code.
-- SQL always parameterized (Prisma prepared statements / parameterized queries).
-- Never expose internal IDs or schema details to clients beyond what's needed.
+- RLS habilitado con **denegar por defecto** en tablas críticas; el backend usa únicamente la clave de servicio.
+- No usar cliente de Supabase en el frontend; todo acceso a datos se realiza mediante código de servidor.
+- SQL siempre parametrizado (sentencias preparadas de Prisma / consultas parametrizadas).
+- Nunca exponer a los clientes IDs internos ni detalles del esquema más allá de lo necesario.
 
-## Input validation
+## Validación de entradas
 
-- All Zod schemas live in `src/lib/validations/`; apply them at the boundary (server actions, route handlers).
-- Reject unknown keys and enforce types, ranges, and formats.
-- Prices: integers only (guaraníes), no float money.
+- Todos los esquemas de Zod se encuentran en `src/lib/validations/`; aplicarlos en el límite (acciones de servidor, controladores de rutas).
+- Rechazar claves desconocidas y exigir tipos, rangos y formatos.
+- Precios: solo enteros (guaraníes), no usar dinero de punto flotante.
 
-## Error handling
+## Manejo de errores
 
-- Never leak stack traces, SQL, file paths, or internal errors to clients.
-- Return generic, translated user-facing messages; log details server-side only (and sanitized).
+- Nunca filtrar trazas de pila, SQL, rutas de archivos ni errores internos a los clientes.
+- Devolver mensajes genéricos y traducidos para los usuarios; registrar detalles únicamente del lado del servidor (y sanitizados).
 
-## PR security checklist
+## Lista de verificación de seguridad para PR
 
-- [ ] No secrets committed (grep for env values, tokens, keys).
-- [ ] New inputs validated with Zod at the boundary.
-- [ ] No `localStorage` for tokens; httpOnly cookies for sessions.
-- [ ] State-changing actions check auth + CSRF origin.
-- [ ] No sensitive data in logs or error responses.
-- [ ] No new vulnerable dependencies (`npm audit` clean for critical/high).
+- [ ] No hay secretos confirmados (buscar valores de entorno, tokens y claves).
+- [ ] Las nuevas entradas se validan con Zod en el límite.
+- [ ] No usar `localStorage` para tokens; usar cookies `httpOnly` para sesiones.
+- [ ] Las acciones que cambian el estado verifican autenticación + origen de CSRF.
+- [ ] No hay datos sensibles en registros ni respuestas de error.
+- [ ] No hay dependencias vulnerables nuevas (`npm audit` limpio para vulnerabilidades críticas o altas).

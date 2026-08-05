@@ -1,16 +1,17 @@
 # Sypec
 
-Reconstrucción con Next.js App Router para un catálogo con carrito, pedidos y panel administrativo enfocado en Paraguay.
+Sypec is a catalog application for a construction-supplies distributor in Asunción, Paraguay. Customers browse products, create cart-based orders, and complete them through WhatsApp; administrators manage catalog data and orders.
 
-## Tecnologías
+## Current State
 
-- Next.js App Router, TypeScript, Tailwind CSS
-- Prisma con SQLite para desarrollo local
-- Zustand para el estado del carrito en el cliente
-- Zod para validación de entradas
-- Vitest para pruebas de formateo y lógica de pedidos
+- Next.js 16, React 19, TypeScript, Tailwind CSS, and ESLint flat configuration.
+- Prisma 5 with SQLite is the current development data layer; PostgreSQL on Supabase is the next platform milestone.
+- Zustand manages client cart state, Zod validates inputs, and Vitest covers pure domain logic.
+- Prices are stored as integer Paraguayan guaranies and displayed as `Gs 5.000.000`.
 
-## Configuración
+See the [development roadmap](docs/ROADMAP.md) for phased priorities, dependencies, milestones, verification expectations, and open decisions.
+
+## Setup
 
 ```bash
 npm install
@@ -21,25 +22,21 @@ npm run prisma:seed
 npm run dev
 ```
 
-## Verificación
+## Verification
 
 ```bash
 npm run test
 npm run build
 ```
 
-## Administración
+## Administration
 
-Define `ADMIN_USERNAME`, `ADMIN_PASSWORD` y `ADMIN_SESSION_SECRET` en `.env`, luego ingresa a `/admin/login`.
+Set the required local environment variables in `.env`, then visit `/admin/login`.
 
-La autenticación se resuelve del lado del servidor y usa cookies. No se guarda ningún token administrativo en `localStorage`.
+The current administrator authentication is server-side and cookie-based. No administrator token is stored in `localStorage`.
 
-## Estándares de desarrollo
+## Development Standards
 
 - [Testing](docs/standards/TESTING.md)
 - [Security](docs/standards/SECURITY.md)
 - [Documentation](docs/standards/DOCUMENTATION.md)
-
-## Moneda de Paraguay
-
-Los precios se muestran en guaraníes paraguayos con prefijo `Gs`, separador de miles con punto y sin centavos, por ejemplo `Gs 5.000.000`.
