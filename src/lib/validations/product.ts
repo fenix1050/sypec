@@ -14,10 +14,15 @@ export const productFormSchema = z.object({
     .string()
     .min(5, 'La descripción debe tener al menos 5 caracteres.')
     .max(1000, 'La descripción no puede superar 1000 caracteres.'),
-  price: z.coerce
+  basePrice: z.coerce
     .number()
     .int('El precio debe ser un número entero.')
     .positive('El precio debe ser mayor a cero.'),
+  stock: z.coerce
+    .number()
+    .int('El stock debe ser un número entero.')
+    .min(0, 'El stock no puede ser negativo.'),
+  trackStock: z.coerce.boolean().default(true),
   categoryId: z.string().min(1, 'Selecciona una categoría.'),
   active: z.coerce.boolean().default(true),
 })

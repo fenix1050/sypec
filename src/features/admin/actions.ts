@@ -27,7 +27,9 @@ export async function createProduct(formData: FormData) {
     name: formData.get('name'),
     slug: formData.get('slug'),
     description: formData.get('description'),
-    price: formData.get('price'),
+    basePrice: formData.get('basePrice'),
+    stock: formData.get('stock'),
+    trackStock: formData.get('trackStock') === 'on',
     categoryId: formData.get('categoryId'),
     active: formData.get('active') === 'on',
   })

@@ -7,8 +7,17 @@ const prisma = new PrismaClient({ adapter })
 async function main() {
   await prisma.orderItem.deleteMany()
   await prisma.order.deleteMany()
+  await prisma.productImage.deleteMany()
   await prisma.product.deleteMany()
   await prisma.category.deleteMany()
+  await prisma.siteSetting.deleteMany()
+
+  await prisma.siteSetting.create({
+    data: {
+      businessName: 'Sypec',
+      whatsappPhone: process.env.NEXT_PUBLIC_WHATSAPP_PHONE ?? '',
+    },
+  })
 
   const categories = await Promise.all([
     prisma.category.create({ data: { name: 'Climatización', slug: 'climatizacion' } }),
@@ -24,35 +33,42 @@ async function main() {
         name: 'Aire acondicionado split 12.000 BTU',
         slug: 'aire-split-12000-btu',
         description: 'Equipo frío/calor eficiente para dormitorios y oficinas pequeñas.',
-        price: 2850000,
+        basePrice: 2850000,
+        stock: 8,
         categoryId: climatizacion.id,
       },
       {
         name: 'Aire acondicionado split 24.000 BTU',
         slug: 'aire-split-24000-btu',
         description: 'Mayor capacidad para salones, locales comerciales y espacios amplios.',
-        price: 5200000,
+        basePrice: 5200000,
+        stock: 5,
         categoryId: climatizacion.id,
       },
       {
         name: 'Freezer horizontal 420 litros',
         slug: 'freezer-horizontal-420-litros',
         description: 'Freezer robusto para comercios, despensas y almacenamiento familiar.',
-        price: 3850000,
+        basePrice: 3850000,
+        stock: 6,
         categoryId: refrigeracion.id,
       },
       {
         name: 'Kit instalación split',
         slug: 'kit-instalacion-split',
         description: 'Caños de cobre, aislación y accesorios básicos para instalación.',
-        price: 450000,
+        basePrice: 450000,
+        wholesalePrice: 410000,
+        wholesaleMinQuantity: 5,
+        stock: 25,
         categoryId: herramientas.id,
       },
       {
         name: 'Manifold refrigeración R410A',
         slug: 'manifold-refrigeracion-r410a',
         description: 'Herramienta de medición para diagnóstico e instalación profesional.',
-        price: 690000,
+        basePrice: 690000,
+        stock: 12,
         categoryId: herramientas.id,
       },
     ],

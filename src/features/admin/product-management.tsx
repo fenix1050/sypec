@@ -7,7 +7,9 @@ type ProductManagementProps = {
     id: string
     name: string
     slug: string
-    price: number
+    basePrice: number
+    stock: number
+    trackStock: boolean
     active: boolean
     category: { name: string }
   }>
@@ -42,11 +44,19 @@ export function ProductManagement({ categories, products }: ProductManagementPro
             className="rounded-xl border border-slate-300 px-4 py-3"
           />
           <input
-            name="price"
+            name="basePrice"
             required
             type="number"
             min="1"
             placeholder="Precio en Gs"
+            className="rounded-xl border border-slate-300 px-4 py-3"
+          />
+          <input
+            name="stock"
+            required
+            type="number"
+            min="0"
+            placeholder="Stock"
             className="rounded-xl border border-slate-300 px-4 py-3"
           />
           <select
@@ -61,6 +71,9 @@ export function ProductManagement({ categories, products }: ProductManagementPro
               </option>
             ))}
           </select>
+          <label className="flex items-center gap-2 text-sm text-slate-700">
+            <input name="trackStock" type="checkbox" defaultChecked /> Controlar stock
+          </label>
           <label className="flex items-center gap-2 text-sm text-slate-700">
             <input name="active" type="checkbox" defaultChecked /> Activo
           </label>
@@ -78,6 +91,7 @@ export function ProductManagement({ categories, products }: ProductManagementPro
                 <th className="py-3">Nombre</th>
                 <th className="py-3">Categoría</th>
                 <th className="py-3">Precio</th>
+                <th className="py-3">Stock</th>
                 <th className="py-3">Estado</th>
               </tr>
             </thead>
@@ -86,7 +100,10 @@ export function ProductManagement({ categories, products }: ProductManagementPro
                 <tr key={product.id}>
                   <td className="py-3 font-semibold text-slate-950">{product.name}</td>
                   <td className="py-3 text-slate-600">{product.category.name}</td>
-                  <td className="py-3 text-slate-600">{formatGs(product.price)}</td>
+                  <td className="py-3 text-slate-600">{formatGs(product.basePrice)}</td>
+                  <td className="py-3 text-slate-600">
+                    {product.trackStock ? product.stock : 'No controlado'}
+                  </td>
                   <td className="py-3 text-slate-600">{product.active ? 'Activo' : 'Oculto'}</td>
                 </tr>
               ))}

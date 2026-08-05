@@ -6,7 +6,7 @@ type ProductCardProps = {
     name: string
     slug: string
     description: string
-    price: number
+    basePrice: number
     category?: { name: string }
   }
 }
@@ -27,7 +27,7 @@ export function ProductCard({ product }: ProductCardProps) {
           </p>
         </div>
         <div className="mt-6 flex items-center justify-between gap-4">
-          <p className="text-lg font-bold text-brand-700">{formatGs(product.price)}</p>
+          <p className="text-lg font-bold text-brand-700">{formatGs(product.basePrice)}</p>
           <Link
             href={`/productos/${product.slug}`}
             className="rounded-full border border-brand-700 px-4 py-2 text-sm font-semibold text-brand-700 transition group-hover:bg-brand-700 group-hover:text-white"

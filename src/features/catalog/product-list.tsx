@@ -6,7 +6,7 @@ type ProductListProps = {
     name: string
     slug: string
     description: string
-    price: number
+    basePrice: number
     category?: { name: string }
   }>
 }

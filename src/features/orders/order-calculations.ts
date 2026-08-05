@@ -5,6 +5,6 @@ export type PricedOrderItem = {
   quantity: number
 }
 
-export function calculateOrderTotal(items: PricedOrderItem[]) {
+export function calculateOrderTotal(items: Array<Pick<PricedOrderItem, 'unitPrice' | 'quantity'>>) {
   return items.reduce((total, item) => total + item.unitPrice * item.quantity, 0)
 }
