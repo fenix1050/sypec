@@ -5,27 +5,33 @@ Sypec is a catalog application for a construction-supplies distributor in Asunci
 ## Current State
 
 - Next.js 16, React 19, TypeScript, Tailwind CSS, and ESLint flat configuration.
-- Prisma 5 with SQLite is the current development data layer; PostgreSQL on Supabase is the next platform milestone.
+- Prisma 7 with `@prisma/adapter-pg` uses PostgreSQL on Supabase as the active data layer.
 - Zustand manages client cart state, Zod validates inputs, and Vitest covers pure domain logic.
 - Prices are stored as integer Paraguayan guaranies and displayed as `Gs 5.000.000`.
 
-See the [development roadmap](docs/ROADMAP.md) for phased priorities, dependencies, milestones, verification expectations, and open decisions.
+See the [current status](docs/STATUS.md) for production-readiness requirements and the [development roadmap](docs/ROADMAP.md) for phased priorities, dependencies, milestones, verification expectations, and open decisions.
 
 ## Setup
 
 ```bash
-npm install
-cp .env.example .env
+npm ci
 npm run prisma:generate
-npm run prisma:migrate -- --name init
+npx prisma migrate status
 npm run prisma:seed
 npm run dev
 ```
 
+Create a local `.env` before running Prisma or the app. It must provide database, admin, and WhatsApp configuration values required by the current environment. Do not commit real secrets.
+
+Production requires `DATABASE_URL`, `DIRECT_URL`, `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET`, and `NEXT_PUBLIC_WHATSAPP_PHONE`. Keep the exact deployment checklist in sync with [docs/STATUS.md](docs/STATUS.md#checklist-de-preparación-para-producción).
+
 ## Verification
 
 ```bash
-npm run test
+npm run format:check
+npm run lint
+npm test
+npx prisma validate
 npm run build
 ```
 

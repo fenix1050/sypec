@@ -4,7 +4,7 @@ Esta hoja de ruta ordena el trabajo pendiente necesario para preparar Sypec para
 
 ## Situación actual
 
-La actualización a Next.js 16 está completa. El repositorio utiliza actualmente Next.js 16, React 19, configuración plana de ESLint y Vitest 3. Prisma 5 con SQLite continúa siendo la capa de datos local activa; la migración a PostgreSQL en Supabase aún no ha comenzado.
+La base de plataforma de la Fase 1 está completa. El repositorio utiliza Next.js 16, React 19, configuración plana de ESLint, Vitest 3 y Prisma 7 con PostgreSQL en Supabase mediante `@prisma/adapter-pg`. La línea base activa de migración es `20260805120000_postgresql_baseline` y el esquema de Supabase fue verificado como actualizado.
 
 La aplicación ya permite explorar el catálogo, crear pedidos mediante el carrito a través de WhatsApp y acceder a un área básica de administración. Los precios continúan expresándose en guaraníes paraguayos enteros, y la lógica pura de dominio debe ubicarse en `src/features/` en lugar de los componentes de React.
 
@@ -18,26 +18,28 @@ La aplicación ya permite explorar el catálogo, crear pedidos mediante el carri
 
 ## Prioridades por fases
 
-### Fase 1: Plataforma de datos
+### Fase 1: Plataforma de datos completada
 
-**Objetivo:** Sustituir la base de SQLite para desarrollo por PostgreSQL en Supabase y preparar Prisma para el nuevo entorno de ejecución.
+**Objetivo cumplido:** Sustituir la base SQLite de desarrollo por PostgreSQL en Supabase y preparar Prisma para el nuevo entorno de ejecución.
 
-**Requisitos previos:** Un proyecto de Supabase, variables de entorno locales y de despliegue configuradas de forma segura, y una estrategia de conexión acordada para el tráfico de la aplicación y las migraciones. Ninguna credencial debe estar en el repositorio ni en este documento.
+**Estado operativo:** El proyecto usa Supabase/PostgreSQL con Prisma 7. Cada entorno de despliegue aún debe aportar sus propias variables seguras; ninguna credencial debe estar en el repositorio ni en este documento.
 
-**Unidades de trabajo:**
+**Unidades completadas:**
 
-1. Establecer el entorno de PostgreSQL en Supabase y comprobar una migración y una consulta de la aplicación contra él.
-2. Actualizar Prisma 5 a Prisma 7, adoptar el adaptador de controlador de PostgreSQL y actualizar el uso del cliente generado.
-3. Sustituir el esquema de SQLite y el historial de migraciones de demostración por una nueva línea base de PostgreSQL; conservar una ruta de reversión mientras la migración esté incompleta.
-4. Configurar la validación del entorno para que falle al iniciar y agregar cabeceras de seguridad adecuadas para producción.
+1. Se estableció PostgreSQL en Supabase y Prisma consulta la base activa.
+2. Se actualizó Prisma 5 a Prisma 7 y se adoptó `@prisma/adapter-pg`.
+3. Se reemplazó el historial SQLite por la línea base PostgreSQL `20260805120000_postgresql_baseline`.
+4. Se resolvió la línea base como aplicada en Supabase y `prisma migrate status` reportó el esquema actualizado.
+5. Se agregó validación de entorno al inicio y cabeceras de seguridad adecuadas para producción.
+6. Se corrigió CI para que `npm ci` y `prisma generate` funcionen con URLs ficticias no secretas.
 
-**Hito:** La aplicación compila y ejecuta una consulta real a PostgreSQL, y las migraciones pueden aplicarse de forma repetible sin datos de demostración.
+**Hito cumplido:** La aplicación compila, Prisma está validado contra PostgreSQL y CI pasa con la configuración actual.
 
 ### Fase 2: Modelo de dominio e integridad de pedidos
 
 **Objetivo:** Modelar los datos de catálogo y pedidos necesarios para el negocio de suministros para la construcción.
 
-**Dependencias:** La Fase 1 está completa. Los datos aprobados del cliente solo son necesarios antes de sustituir los datos de siembra de demostración.
+**Dependencias:** La Fase 1 está completa. Cada despliegue debe configurar sus valores reales de entorno para base de datos, administración y WhatsApp. Los datos aprobados del cliente solo son necesarios antes de sustituir los datos de siembra de demostración.
 
 **Unidades de trabajo:**
 
@@ -85,8 +87,9 @@ Cada unidad de trabajo debe contar con evidencia adecuada a su límite:
 | Área de cambio                  | Evidencia requerida                                                                                                                               |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Lógica pura y validación        | Primero una prueba que falle; luego cobertura de Vitest que pase para entradas normales, límite e inválidas                                       |
-| Cambio en la aplicación         | `npm test`, `npx tsc --noEmit` y `npm run build` pasan                                                                                            |
-| Alcance de formato y lint       | `npm run check` pasa cuando incluye los archivos modificados                                                                                      |
+| Cambio en la aplicación         | `npm run format:check`, `npm run lint`, `npm test` y `npm run build` pasan                                                                        |
+| Alcance de Prisma               | `npx prisma validate` pasa; para migraciones, `npx prisma migrate status` confirma el estado esperado contra PostgreSQL                           |
+| Alcance de formato y lint       | `npm run format:check` y `npm run lint` pasan cuando incluyen los archivos modificados                                                            |
 | Cambio de base de datos         | La migración se aplica a PostgreSQL, se verifica el comportamiento de siembra cuando corresponde y una consulta real de la aplicación tiene éxito |
 | Autenticación o acción sensible | Se ejercitan autorización, validación, comportamiento de CSRF/origen y manejo de errores sin registrar secretos                                   |
 | Flujo de usuario                | La QA manual cubre catálogo, carrito, pedido a WhatsApp y la ruta de administración afectada                                                      |
@@ -104,7 +107,7 @@ Cada unidad de trabajo debe contar con evidencia adecuada a su límite:
 
 | Decisión                                                                    | Necesaria para                                                  |
 | --------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| Nivel de servicio de Supabase y estrategia de conexión                      | Disponibilidad en producción y finalización de la Fase 1        |
+| Valores reales de entorno por despliegue                                    | Arranque validado de producción y conexión a Supabase           |
 | Categorías, productos, precios, marcas y datos de contacto comercial        | Siembra de producción en la Fase 2                              |
 | Regla mayorista y visibilidad pública del stock                             | Precios de productos y comportamiento del catálogo en la Fase 2 |
 | Cantidad y fuente de imágenes de productos                                  | Flujo de imágenes en la Fase 4                                  |
