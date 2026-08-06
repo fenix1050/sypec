@@ -3,11 +3,18 @@ import { prisma } from '@/lib/db/prisma'
 
 export const dynamic = 'force-dynamic'
 
-export default async function AdminProductsPage() {
+export default async function AdminProductsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ edit?: string }>
+}) {
+  const params = await searchParams
   const [categories, products] = await Promise.all([
     prisma.category.findMany({ orderBy: { name: 'asc' } }),
     prisma.product.findMany({ include: { category: true }, orderBy: { createdAt: 'desc' } }),
   ])
 
-  return <ProductManagement categories={categories} products={products} />
+  return (
+    <ProductManagement categories={categories} products={products} editProductId={params.edit} />
+  )
 }
