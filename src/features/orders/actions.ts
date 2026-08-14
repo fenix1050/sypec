@@ -1,6 +1,8 @@
 'use server'
 
 import { prisma } from '@/lib/db/prisma'
+import { headers } from 'next/headers'
+import { assertSameOrigin } from '@/features/admin/auth/origin'
 import { createOrderInputSchema, type CreateOrderInput } from '@/lib/validations/order'
 import { applyStockDecrement } from '@/features/catalog/stock'
 import { calculateOrderTotal } from './order-calculations'
@@ -8,6 +10,8 @@ import { buildOrderItemSnapshot } from './order-item-snapshot'
 import { buildWhatsAppOrderMessage, buildWhatsAppUrl } from './whatsapp-message'
 
 export async function createOrder(input: CreateOrderInput) {
+  const requestHeaders = await headers()
+  assertSameOrigin({ origin: requestHeaders.get('origin'), host: requestHeaders.get('host') })
   const parsed = createOrderInputSchema.parse(input)
   const items = Array.from(
     parsed.items

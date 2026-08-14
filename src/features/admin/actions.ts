@@ -1,7 +1,15 @@
 'use server'
 
 import { redirect } from 'next/navigation'
-import { clearAdminSession, createAdminSession, verifyAdminCredentials } from '@/lib/auth/admin'
+import { headers } from 'next/headers'
+import {
+  authenticateAdmin,
+  clearAdminSession,
+  createAdminSession,
+  requirePermission,
+} from '@/lib/auth/admin'
+import { loginDenied } from './auth/password'
+import { assertSameOrigin } from './auth/origin'
 import { prisma } from '@/lib/db/prisma'
 import { categoryFormSchema } from '@/lib/validations/category'
 import { productFormSchema } from '@/lib/validations/product'
@@ -35,24 +43,34 @@ function parseCategoryFormData(formData: FormData) {
   })
 }
 
+async function assertRequestOrigin() {
+  const requestHeaders = await headers()
+  assertSameOrigin({ origin: requestHeaders.get('origin'), host: requestHeaders.get('host') })
+}
+
 export async function loginAdmin(formData: FormData) {
+  await assertRequestOrigin()
   const username = String(formData.get('username') ?? '')
   const password = String(formData.get('password') ?? '')
 
-  if (!verifyAdminCredentials(username, password)) {
-    redirect('/admin/login?error=invalid')
+  const user = await authenticateAdmin(username, password)
+  if (!user) {
+    redirect(`/admin/login?error=${loginDenied().code}`)
   }
 
-  await createAdminSession()
+  await createAdminSession(user.id)
   redirect('/admin')
 }
 
 export async function logoutAdmin() {
+  await assertRequestOrigin()
   await clearAdminSession()
   redirect('/admin/login')
 }
 
 export async function createProduct(formData: FormData) {
+  await assertRequestOrigin()
+  await requirePermission('product:write')
   const parsed = parseProductFormData(formData)
 
   await prisma.product.create({ data: parsed })
@@ -60,6 +78,8 @@ export async function createProduct(formData: FormData) {
 }
 
 export async function createCategory(formData: FormData) {
+  await assertRequestOrigin()
+  await requirePermission('category:write')
   const parsed = parseCategoryFormData(formData)
 
   await prisma.category.create({ data: parsed })
@@ -67,6 +87,8 @@ export async function createCategory(formData: FormData) {
 }
 
 export async function updateProduct(formData: FormData) {
+  await assertRequestOrigin()
+  await requirePermission('product:write')
   const productId = String(formData.get('productId') ?? '')
   const parsed = parseProductFormData(formData)
 
@@ -79,6 +101,8 @@ export async function updateProduct(formData: FormData) {
 }
 
 export async function deleteProduct(formData: FormData) {
+  await assertRequestOrigin()
+  await requirePermission('product:write')
   const productId = String(formData.get('productId') ?? '')
 
   if (!productId) {

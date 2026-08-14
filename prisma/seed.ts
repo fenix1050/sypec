@@ -1,10 +1,25 @@
 import { PrismaPg } from '@prisma/adapter-pg'
 import { PrismaClient } from '@prisma/client'
+import { hashPassword, shouldBootstrapAdmin } from '../src/features/admin/auth/password'
 
 const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL })
 const prisma = new PrismaClient({ adapter })
 
 async function main() {
+  const adminCount = await prisma.user.count({ where: { role: 'ADMIN' } })
+  const username = process.env.ADMIN_USERNAME
+  const password = process.env.ADMIN_PASSWORD
+  if (shouldBootstrapAdmin(adminCount) && username && password) {
+    await prisma.user.create({
+      data: {
+        username,
+        passwordHash: await hashPassword(password),
+        displayName: 'Administrator',
+        role: 'ADMIN',
+      },
+    })
+  }
+
   await prisma.orderItem.deleteMany()
   await prisma.order.deleteMany()
   await prisma.productImage.deleteMany()

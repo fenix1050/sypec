@@ -1,51 +1,91 @@
 import { cookies } from 'next/headers'
-import { createHmac, timingSafeEqual } from 'node:crypto'
+import { prisma } from '@/lib/db/prisma'
+import {
+  adminSessionCookie,
+  createAuditEvent,
+  createSessionToken,
+  hashSessionToken,
+  verifyPassword,
+} from '@/features/admin/auth/password'
+import {
+  requireAuthenticatedUser,
+  requirePermission as requireAdminPermission,
+  type AdminPermission,
+} from '@/features/admin/auth/authorization'
 
 const cookieName = 'sypec_admin'
+const sessionMaxAge = 60 * 60 * 8
 
-function getSecret() {
-  return process.env.ADMIN_SESSION_SECRET ?? 'development-secret-change-me'
+const sessionPort = {
+  async findSession(token: string) {
+    return prisma.adminSession.findUnique({
+      where: { tokenHash: hashSessionToken(token) },
+      include: { user: { select: { id: true, displayName: true, active: true, role: true } } },
+    })
+  },
+  async touchSession(id: string) {
+    await prisma.adminSession.update({ where: { id }, data: { lastUsedAt: new Date() } })
+  },
 }
 
-function sign(value: string) {
-  return createHmac('sha256', getSecret()).update(value).digest('hex')
+export async function authenticateAdmin(username: string, password: string) {
+  const user = await prisma.user.findUnique({ where: { username } })
+  const passwordMatches = await verifyPassword(password, user?.passwordHash ?? '')
+  return user && user.active && passwordMatches ? user : null
 }
 
-export function verifyAdminCredentials(username: string, password: string) {
-  return username === process.env.ADMIN_USERNAME && password === process.env.ADMIN_PASSWORD
-}
-
-export async function createAdminSession() {
-  const issuedAt = Date.now().toString()
-  const value = `${issuedAt}.${sign(issuedAt)}`
-  const store = await cookies()
-
-  store.set(cookieName, value, {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
-    path: '/',
-    maxAge: 60 * 60 * 8,
+export async function createAdminSession(userId: string) {
+  const token = createSessionToken()
+  const expiresAt = new Date(Date.now() + sessionMaxAge * 1000)
+  await prisma.adminSession.create({
+    data: { userId, tokenHash: hashSessionToken(token), expiresAt },
   })
+  const store = await cookies()
+  store.set(cookieName, token, adminSessionCookie(sessionMaxAge))
 }
 
 export async function clearAdminSession() {
   const store = await cookies()
-  store.delete(cookieName)
+  const token = store.get(cookieName)?.value
+  if (token) {
+    const session = await prisma.adminSession.findUnique({
+      where: { tokenHash: hashSessionToken(token) },
+    })
+    if (session) {
+      const revoked = await prisma.adminSession.updateMany({
+        where: { id: session.id, revokedAt: null },
+        data: { revokedAt: new Date() },
+      })
+      if (revoked.count)
+        await prisma.adminAuditEvent.create({
+          data: createAuditEvent(session.userId, session.id, 'SESSION_REVOKED'),
+        })
+    }
+  }
+  store.delete({ name: cookieName, path: '/admin' })
+}
+
+export async function getCurrentAdminUser() {
+  const store = await cookies()
+  const token = store.get(cookieName)?.value
+  if (!token) return null
+
+  try {
+    return await requireAuthenticatedUser({ token, port: sessionPort })
+  } catch {
+    return null
+  }
+}
+
+export async function requirePermission(permission: AdminPermission) {
+  const store = await cookies()
+  return requireAdminPermission({
+    token: store.get(cookieName)?.value,
+    permission,
+    port: sessionPort,
+  })
 }
 
 export async function isAdminAuthenticated() {
-  const store = await cookies()
-  const value = store.get(cookieName)?.value
-  if (!value) return false
-
-  const [issuedAt, signature] = value.split('.')
-  if (!issuedAt || !signature) return false
-
-  const expected = sign(issuedAt)
-  const actualBuffer = Buffer.from(signature)
-  const expectedBuffer = Buffer.from(expected)
-  if (actualBuffer.length !== expectedBuffer.length) return false
-
-  return timingSafeEqual(actualBuffer, expectedBuffer)
+  return Boolean(await getCurrentAdminUser())
 }

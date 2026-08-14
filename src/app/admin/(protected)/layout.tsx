@@ -1,11 +1,11 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { logoutAdmin } from '@/features/admin/actions'
-import { isAdminAuthenticated } from '@/lib/auth/admin'
+import { getCurrentAdminUser } from '@/lib/auth/admin'
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const authenticated = await isAdminAuthenticated()
-  if (!authenticated) redirect('/admin/login')
+  const user = await getCurrentAdminUser()
+  if (!user) redirect('/admin/login')
 
   return (
     <main className="mx-auto max-w-6xl px-5 py-12">

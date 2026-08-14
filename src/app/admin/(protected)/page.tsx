@@ -1,10 +1,18 @@
 import Link from 'next/link'
 import { formatGs } from '@/utils/currency'
 import { prisma } from '@/lib/db/prisma'
+import { redirect } from 'next/navigation'
+import { requirePermission } from '@/lib/auth/admin'
 
 export const dynamic = 'force-dynamic'
 
 export default async function AdminHomePage() {
+  try {
+    await requirePermission('admin:all')
+  } catch {
+    redirect('/admin/login')
+  }
+
   const [productCount, orderCount, pendingOrders] = await Promise.all([
     prisma.product.count(),
     prisma.order.count(),
