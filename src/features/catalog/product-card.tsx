@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { PublicProductImage } from './public-product-image'
 import { formatGs } from '@/utils/currency'
 
 type ProductCardProps = {
@@ -7,13 +8,21 @@ type ProductCardProps = {
     slug: string
     description: string
     basePrice: number
+    images: Array<{ url: string; altText: string | null }>
     category?: { name: string }
   }
 }
 
 export function ProductCard({ product }: ProductCardProps) {
+  const image = product.images[0]
+
   return (
     <article className="group rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
+      <PublicProductImage
+        url={image?.url}
+        alt={image?.altText ?? product.name}
+        className="mb-5 flex aspect-[4/3] w-full items-center justify-center rounded-2xl bg-slate-100 object-cover px-4 text-center text-sm font-medium text-slate-500"
+      />
       <div className="flex min-h-56 flex-col justify-between">
         <div>
           {product.category ? (

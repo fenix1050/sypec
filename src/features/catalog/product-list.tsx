@@ -7,6 +7,7 @@ type ProductListProps = {
     slug: string
     description: string
     basePrice: number
+    images: Array<{ url: string; altText: string | null }>
     category?: { name: string }
   }>
 }
