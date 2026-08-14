@@ -17,6 +17,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <div className="flex items-center gap-4 text-sm font-semibold">
           {user.role === 'ADMIN' ? <Link href="/admin">Resumen</Link> : null}
           {user.role === 'ADMIN' ? <Link href="/admin/users">Usuarios</Link> : null}
+          {user.role === 'ADMIN' ? <Link href="/admin/settings">Configuración</Link> : null}
           <Link href="/admin/products">Productos</Link>
           <form action={logoutAdmin}>
             <button className="rounded-full bg-white px-4 py-2 text-slate-950">Salir</button>

@@ -60,6 +60,12 @@ model SiteSetting {
   id                   String   @id @default("site")
   businessName         String
   whatsappPhone        String
+  address              String?
+  city                 String?
+  businessHours        String?
+  companyCopy          String?
+  phones               Json?
+  contactLinks         Json?
   orderMessageTemplate String?
   deliveryAreas        String?
   deliveryNotes        String?
