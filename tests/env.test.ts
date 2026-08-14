@@ -30,6 +30,8 @@ describe('validateServerEnv', () => {
         ADMIN_PASSWORD: 'strong-password',
         ADMIN_SESSION_SECRET: 'a'.repeat(32),
         NEXT_PUBLIC_WHATSAPP_PHONE: '595981123456',
+        SUPABASE_URL: 'https://project.supabase.co',
+        SUPABASE_SERVICE_ROLE_KEY: 'server-only-test-key',
       })
     ).toEqual({
       NODE_ENV: 'production',
@@ -38,6 +40,20 @@ describe('validateServerEnv', () => {
       ADMIN_PASSWORD: 'strong-password',
       ADMIN_SESSION_SECRET: 'a'.repeat(32),
       NEXT_PUBLIC_WHATSAPP_PHONE: '595981123456',
+      SUPABASE_URL: 'https://project.supabase.co',
+      SUPABASE_SERVICE_ROLE_KEY: 'server-only-test-key',
     })
+  })
+  it('requires the server-only Supabase Storage configuration in production', () => {
+    expect(() =>
+      validateServerEnv({
+        NODE_ENV: 'production',
+        DATABASE_URL: 'postgresql://user:pass@host:5432/db',
+        ADMIN_USERNAME: 'admin',
+        ADMIN_PASSWORD: 'strong-password',
+        ADMIN_SESSION_SECRET: 'a'.repeat(32),
+        NEXT_PUBLIC_WHATSAPP_PHONE: '595981123456',
+      })
+    ).toThrow(/SUPABASE_URL: Required/)
   })
 })

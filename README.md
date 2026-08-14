@@ -23,7 +23,9 @@ npm run dev
 
 Create a local `.env` before running Prisma or the app. It must provide database, admin, and WhatsApp configuration values required by the current environment. Do not commit real secrets.
 
-Production requires `DATABASE_URL`, `DIRECT_URL`, `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET`, and `NEXT_PUBLIC_WHATSAPP_PHONE`. Keep the exact deployment checklist in sync with [docs/STATUS.md](docs/STATUS.md#checklist-de-preparación-para-producción).
+Production requires `DATABASE_URL`, `DIRECT_URL`, `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET`, `NEXT_PUBLIC_WHATSAPP_PHONE`, `SUPABASE_URL`, and `SUPABASE_SERVICE_ROLE_KEY`. Keep the exact deployment checklist in sync with [docs/STATUS.md](docs/STATUS.md#checklist-de-preparación-para-producción).
+
+`SUPABASE_SERVICE_ROLE_KEY` is server-only. Never prefix it with `NEXT_PUBLIC_`, expose it to browser code, or commit its value.
 
 ## Verification
 

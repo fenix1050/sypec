@@ -21,6 +21,8 @@ const productionEnvSchema = runtimeEnvSchema.extend({
   NEXT_PUBLIC_WHATSAPP_PHONE: z
     .string()
     .regex(/^\d{8,15}$/, 'NEXT_PUBLIC_WHATSAPP_PHONE must contain 8 to 15 digits'),
+  SUPABASE_URL: z.string().url('SUPABASE_URL must be a valid URL'),
+  SUPABASE_SERVICE_ROLE_KEY: z.string().min(1, 'SUPABASE_SERVICE_ROLE_KEY is required'),
 })
 
 export type ServerEnv = z.infer<typeof runtimeEnvSchema> | z.infer<typeof testEnvSchema>

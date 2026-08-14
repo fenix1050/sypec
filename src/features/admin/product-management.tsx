@@ -1,7 +1,15 @@
 import Link from 'next/link'
 import { MoneyInput } from '@/components/ui/money-input'
 import { formatGs } from '@/utils/currency'
-import { createCategory, createProduct, deleteProduct, updateProduct } from './actions'
+import {
+  createCategory,
+  createProduct,
+  deleteProduct,
+  deleteProductImage,
+  replaceProductImage,
+  updateProduct,
+  uploadProductImage,
+} from './actions'
 
 type ProductManagementProps = {
   categories: Array<{ id: string; name: string }>
@@ -22,6 +30,7 @@ type ProductManagementProps = {
     active: boolean
     categoryId: string
     category: { name: string }
+    images: Array<{ id: string; altText: string | null; storagePath: string | null }>
   }>
   editProductId?: string
 }
@@ -184,6 +193,49 @@ export function ProductManagement({ categories, products, editProductId }: Produ
             </button>
           </div>
         </form>
+        {editingProduct ? (
+          <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+            <h2 className="text-xl font-bold text-slate-950">Imágenes</h2>
+            <form action={uploadProductImage} className="mt-4 grid gap-3">
+              <input type="hidden" name="productId" value={editingProduct.id} />
+              <input name="image" type="file" accept="image/jpeg,image/png,image/webp" required />
+              <input
+                name="altText"
+                placeholder="Texto alternativo opcional"
+                className="rounded-xl border border-slate-300 px-4 py-3"
+              />
+              <button className="rounded-full border border-brand-700 px-5 py-3 font-semibold text-brand-700">
+                Agregar imagen
+              </button>
+            </form>
+            <div className="mt-5 grid gap-3">
+              {editingProduct.images.map((image) => (
+                <div key={image.id} className="rounded-xl border border-slate-100 p-3">
+                  <p className="text-sm text-slate-600">
+                    {image.altText || image.storagePath || 'Imagen heredada'}
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-3">
+                    <form action={replaceProductImage} className="flex gap-2">
+                      <input type="hidden" name="productId" value={editingProduct.id} />
+                      <input type="hidden" name="imageId" value={image.id} />
+                      <input
+                        name="image"
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        required
+                      />
+                      <button className="font-semibold text-brand-700">Reemplazar</button>
+                    </form>
+                    <form action={deleteProductImage}>
+                      <input type="hidden" name="imageId" value={image.id} />
+                      <button className="font-semibold text-red-700">Eliminar</button>
+                    </form>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        ) : null}
         <details className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
           <summary className="cursor-pointer list-none rounded-full border border-brand-700 px-5 py-3 text-center font-semibold text-brand-700 marker:hidden">
             Nueva categoría
