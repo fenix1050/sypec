@@ -6,16 +6,22 @@ import { useState } from 'react'
 type PublicProductImageProps = {
   alt: string
   className?: string
+  fallbackLabel?: string
   url?: string
 }
 
-export function PublicProductImage({ alt, className, url }: PublicProductImageProps) {
+export function PublicProductImage({
+  alt,
+  className,
+  fallbackLabel,
+  url,
+}: PublicProductImageProps) {
   const [unavailable, setUnavailable] = useState(!url)
 
   if (unavailable || !url) {
     return (
       <div className={className} role="img" aria-label={`Imagen no disponible: ${alt}`}>
-        Imagen no disponible
+        {fallbackLabel ?? 'Imagen no disponible'}
       </div>
     )
   }

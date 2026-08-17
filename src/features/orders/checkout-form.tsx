@@ -1,8 +1,10 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useState, useTransition, type FormEvent } from 'react'
+import { PublicProductImage } from '@/features/catalog/public-product-image'
 import { formatGs } from '@/utils/currency'
 import { getCartTotal } from '@/features/cart/cart-calculations'
+import { getCartItemImage } from '@/features/cart/cart-item-image'
 import { useCartStore } from '@/features/cart/cart-store'
 import { createOrder } from './actions'
 
@@ -12,7 +14,9 @@ export function CheckoutForm() {
   const [error, setError] = useState<string | null>(null)
   const [isPending, startTransition] = useTransition()
 
-  function handleSubmit(formData: FormData) {
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const formData = new FormData(event.currentTarget)
     setError(null)
 
     startTransition(async () => {
@@ -41,7 +45,7 @@ export function CheckoutForm() {
   }
 
   return (
-    <form action={handleSubmit} className="grid gap-6 lg:grid-cols-[1fr_320px]">
+    <form onSubmit={handleSubmit} className="grid gap-6 lg:grid-cols-[1fr_320px]">
       <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
         <div className="grid gap-4">
           <label className="grid gap-2 text-sm font-semibold text-slate-700">
@@ -82,8 +86,28 @@ export function CheckoutForm() {
       </div>
       <aside className="h-fit rounded-3xl bg-brand-900 p-6 text-white">
         <p className="text-sm uppercase tracking-[0.2em] text-brand-100">Resumen</p>
+        <ul className="mt-4 space-y-3">
+          {items.map((item) => {
+            const image = getCartItemImage(item)
+
+            return (
+              <li key={item.id} className="flex items-center gap-3 text-sm">
+                <PublicProductImage
+                  url={image.url ?? undefined}
+                  alt={image.alt}
+                  fallbackLabel={image.fallbackLabel}
+                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-800 px-1 text-center text-[10px] font-semibold text-brand-100 object-cover"
+                />
+                <span>
+                  {item.quantity} x {item.name}
+                </span>
+              </li>
+            )
+          })}
+        </ul>
         <p className="mt-2 text-3xl font-bold">{formatGs(getCartTotal(items))}</p>
         <button
+          type="submit"
           disabled={isPending}
           className="mt-6 w-full rounded-full bg-white px-5 py-3 font-semibold text-brand-900 disabled:opacity-60"
         >

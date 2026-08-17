@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { CartLink } from '@/features/cart/cart-link'
 import { publicNavigation } from '@/features/site-settings/public-commercial-experience'
 import './globals.css'
 
@@ -21,11 +22,15 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               Sypec
             </Link>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-semibold text-slate-700">
-              {publicNavigation.map((item) => (
-                <Link key={item.href} href={item.href} className="hover:text-brand-700">
-                  {item.label}
-                </Link>
-              ))}
+              {publicNavigation.map((item) =>
+                item.href === '/carrito' ? (
+                  <CartLink key={item.href} className="hover:text-brand-700" />
+                ) : (
+                  <Link key={item.href} href={item.href} className="hover:text-brand-700">
+                    {item.label}
+                  </Link>
+                )
+              )}
             </div>
           </nav>
         </header>

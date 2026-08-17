@@ -43,6 +43,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
 
   const { unitPrice } = resolveEffectivePrice(product, 1)
   const images = projectPublicProductImages(product.images)
+  const primaryImage = images[0]
 
   return (
     <main className="mx-auto grid max-w-6xl gap-8 px-5 py-12 lg:grid-cols-[0.9fr_1.1fr]">
@@ -79,6 +80,8 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               name: product.name,
               slug: product.slug,
               price: unitPrice,
+              imageUrl: primaryImage?.url ?? null,
+              imageAlt: primaryImage?.altText ?? product.name,
             }}
           />
         </div>
